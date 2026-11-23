@@ -41,6 +41,55 @@ https://github.com/user-attachments/assets/8c19e718-b8e6-4aec-9531-b5ccfbf1cde7
 
 ---
 
+## The five games
+
+The games are implemented in
+[`common/luaEffects/src/luasrc/game_config.lua`](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua).
+The same script draws the configuration screen, where you choose the game (1-5), the LED-on time in seconds
+(or the number of minutes in game 5) and the number of presses. In every game one station LED blinks and the player
+must press it before it turns off. Only the stations that are connected take part.
+
+**The game names currently display in Hebrew only.** The names are stored in the file in visual (right-to-left
+already reversed) order so that the LED matrix font, which draws left to right, shows them correctly.
+
+| # | Name on display | English name | Behaviour (from the code) | Rename it here |
+|---|-----------------|--------------|---------------------------|----------------|
+| 1 | רציף | **Continuous** | The blinking LED sweeps back and forth over the connected stations (`game1_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 446](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L446) |
+| 2 | אקראי | **Random** | A random station other than the previous one (`game2_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 477](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L477) |
+| 3 | קצוות | **Edges / Ends** | The blinking LED walks through the stations in order and wraps around from the last to the first (`game3_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 494](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L494) |
+| 4 | חזרה לבסיס | **Return to base** | Alternates between the first (base) station and a random other station (`game4_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 511](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L511) |
+| 5 | שעון | **Clock** | Random stations, but against the clock: the timer counts down from the chosen number of minutes and the score is the number of successful presses. | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 565](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L565) |
+
+The configuration screen labels are Hebrew too:
+
+| On display | English | Line |
+|------------|---------|------|
+| זמן/מהירות | Time / speed (seconds each LED stays on) | [159](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L159) |
+| לחיצות | Presses | [160](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L160) |
+| דקות | Minutes (shown instead of "Presses" in game 5) | [161](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L161) |
+
+### Switching the names to English
+
+The five names are the single table in `print_game_name()`
+([line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139)):
+
+```lua
+local game_name = { "ףיצר", "יארקא" , "תווצק" ,  "סיסבל הרזח" , "ןועש", "                          "}
+```
+
+The target system uses an ISO keyboard layout that contains both Hebrew and English characters, and the LED matrix
+font has both alphabets, so you can replace the strings directly with English text, in normal left-to-right order:
+
+```lua
+local game_name = { "Continuous", "Random", "Edges", "To base", "Clock", "                          "}
+```
+
+Keep the last entry (blank padding) and keep each name short: the matrix is 64 pixels wide and each character is
+6 pixels, so about 10 characters fit in the name area. The text is centred automatically with `game.strlen`.
+Do the same for the three labels on lines 159-161 (`"Time/speed"` is 10 characters, so it just fits).
+
+---
+
 ## alyn-go: terminal LED simulator
 
 `alyn-go/` is a terminal (TUI) replacement for the Qt LED matrix simulator in `game-pc/led_matrix_simulator`.

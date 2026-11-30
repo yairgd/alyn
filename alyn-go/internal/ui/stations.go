@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"time"
 
 	tcell "github.com/gdamore/tcell/v2"
@@ -10,29 +11,31 @@ import (
 	"github.com/yairgd/alyn-go/internal/sim"
 )
 
-// StationsWidget lists the 8 station LEDs. A blinking LED alternates between
-// filled and empty with the MCU's blink phase; a disconnected one shows an X.
-// Clicking a line toggles connected (the Qt LED widget did the same).
 // ledCols is the width of the " n ●" part of a row, the click target that toggles connected;
 // the [P] button follows it.
 const ledCols = 5
 
+// StationsWidget lists the 8 station LEDs. A blinking LED alternates between
+// filled and empty with the MCU's blink phase; a disconnected one shows an X.
+// Clicking a LED toggles connected (the Qt LED widget did the same).
 type StationsWidget struct {
 	termforge.BaseWidget
-	st                  [sim.Stations]sim.Station
-	originX, originY, w int // screen rect from the last Draw
-	onToggle            func(station int, on bool)
-	pad                 []padKey // MCU key buttons
-	press               [sim.Stations]*termforge.Label
-	onKey               func(id int, long bool)
-	onPress             func(station int)
-	downKey             int       // pad key under the press, -1 none
-	downStation         int       // [P] under the press, -1 none
-	downAt              time.Time // when the press began
-	now                 func() time.Time
-	flashUntil          [sim.Stations]time.Time // [P] shown pressed until then
-	pan                 termforge.Point         // content cell shown at the pane's top-left
-	pane                termforge.Rect          // screen rect of the pane at the last Draw
+	st          [sim.Stations]sim.Station
+	onToggle    func(station int, on bool)
+	pad         []padKey                       // MCU key buttons
+	led         [sim.Stations]*termforge.Label // " n " + the LED glyph; a click toggles connected
+	press       [sim.Stations]*termforge.Label
+	labels      termforge.WidgetList // every LED, [P] and pad label; HandleEvent forwards to it
+	onKey       func(id int, long bool)
+	onPress     func(station int)
+	downKey     int       // pad key under the press, -1 none
+	downStation int       // [P] under the press, -1 none
+	downAt      time.Time // when the press began
+	now         func() time.Time
+	flashUntil  [sim.Stations]time.Time // [P] shown pressed until then
+	pan         termforge.Point         // content cell shown at the pane's top-left
+	pane        termforge.Rect          // screen rect of the pane at the last Draw
+	held        bool                    // primary button down at the previous mouse event
 }
 
 // contentH is the full height of the stations content (LED rows, pad and hint lines).
@@ -64,6 +67,17 @@ func NewStationsWidget(onToggle func(station int, on bool), onKey func(id int, l
 		downKey:    -1, downStation: -1,
 		now: time.Now,
 	}
+	for i := range s.led {
+		i := i
+		l := termforge.NewLabel(fmt.Sprintf(" %d ", i+1))
+		l.OnClick = func() {
+			if s.onToggle != nil {
+				s.onToggle(i, !s.st[i].Connected)
+			}
+		}
+		s.led[i] = l
+		s.labels.Add(l)
+	}
 	for i := range s.press {
 		i := i
 		l := termforge.NewLabel("[P]")
@@ -71,6 +85,7 @@ func NewStationsWidget(onToggle func(station int, on bool), onKey func(id int, l
 		l.Active = tcell.StyleDefault.Foreground(tcell.ColorBlack).Background(tcell.ColorWhite).Bold(true)
 		l.OnClick = func() { s.downStation, s.downAt = i, s.now() }
 		s.press[i] = l
+		s.labels.Add(l)
 	}
 	short := tcell.StyleDefault.Foreground(tcell.ColorWhite).Background(tcell.ColorDarkSlateGray).Bold(true)
 	long := tcell.StyleDefault.Foreground(tcell.ColorSilver).Background(tcell.ColorDarkSlateGray)
@@ -92,6 +107,7 @@ func NewStationsWidget(onToggle func(station int, on bool), onKey func(id int, l
 		}
 		l.OnClick = func() { s.downKey, s.downAt = k.id, s.now() }
 		s.pad = append(s.pad, padKey{l, k.dx, k.dy})
+		s.labels.Add(l)
 	}
 	return s
 }
@@ -105,7 +121,8 @@ func (s *StationsWidget) ScrollBy(n int) {
 }
 
 // The wheel scrolls the content; every hit rect (LED rows, [P], pad) is taken from the scrolled
-// Draw, so clicks follow it.
+// Draw, so clicks follow it. The layout gives the widget the whole click: the press (it was just
+// focused), the drag and the release, even one that ends outside the pane.
 func (s *StationsWidget) HandleEvent(ev tcell.Event) {
 	m, ok := ev.(*tcell.EventMouse)
 	if !ok {
@@ -117,35 +134,28 @@ func (s *StationsWidget) HandleEvent(ev tcell.Event) {
 	case b&tcell.WheelDown != 0:
 		s.ScrollBy(1)
 	}
+	s.click(m)
 }
 
-// Click handles a primary press at screen point (x, y); the app calls it (the tree consumes
-// presses for focus, so the widget never sees them). A LED toggles connected at once, as in Qt;
-// the pad keys and [P] buttons only note the press, Release acts.
-func (s *StationsWidget) Click(x, y int) {
-	s.downKey, s.downStation = -1, -1
-	if !s.pane.Contains(x, y) {
-		return // a row scrolled out of the pane can still hold its old rect
+// click acts on the edges of the primary button: a press is seen by the labels (a LED toggles
+// itself, a [P] or pad key notes the press), a release fires what the press noted.
+func (s *StationsWidget) click(m *tcell.EventMouse) {
+	x, y := m.Position()
+	primary := m.Buttons()&tcell.ButtonPrimary != 0
+	press, release := primary && !s.held, !primary && s.held
+	s.held = primary
+	if press {
+		s.downKey, s.downStation = -1, -1 // forget a press whose release was lost
 	}
-	for _, l := range s.press {
-		if l.Click(x, y) {
-			return
-		}
+	s.labels.HandleEvent(m)
+	if release {
+		s.releaseAt(x, y)
 	}
-	for _, k := range s.pad {
-		if k.label.Click(x, y) {
-			return
-		}
-	}
-	i := y - s.originY
-	if x < s.originX || x >= s.originX+ledCols || i < 0 || i >= sim.Stations || s.onToggle == nil {
-		return
-	}
-	s.onToggle(i, !s.st[i].Connected)
 }
 
-// Release ends a press begun by Click; the app calls it when the primary button goes up at (x, y).
-func (s *StationsWidget) Release(x, y int) {
+// releaseAt ends a press: the pad key under it fires (short or long), and a [P] fires when the
+// release is still on it.
+func (s *StationsWidget) releaseAt(x, y int) {
 	if s.downKey >= 0 {
 		s.onKey(s.downKey, s.now().Sub(s.downAt) >= longPress)
 	}
@@ -166,7 +176,6 @@ func (s *StationsWidget) Draw(c termforge.Canvas) {
 	s.pane = c.Rect()
 	s.ScrollBy(0)                              // re-clamp after a resize
 	c = c.WithRect(c.Rect()).WithOrigin(s.pan) // pane is the clip before the origin moves
-	s.originX, s.originY, s.w = c.ScreenX(0), c.ScreenY(0), c.W()
 	for i, st := range s.st {
 		color := tcell.NewRGBColor(int32(st.R), int32(st.G), int32(st.B))
 		glyph, style := '●', tcell.StyleDefault.Foreground(color)
@@ -176,8 +185,8 @@ func (s *StationsWidget) Draw(c termforge.Canvas) {
 		case st.Blink && !st.On:
 			glyph = '○'
 		}
-		c.Printf(0, i, tcell.StyleDefault, " %d ", i+1)
-		c.SetContent(3, i, glyph, style)
+		s.led[i].Draw(c.WithRect(c.ChildRect(0, i, ledCols, 1)))
+		c.SetContent(3, i, glyph, style) // over the label's blank cell
 		s.press[i].Selected = s.now().Before(s.flashUntil[i])
 		s.press[i].Draw(c.WithRect(c.ChildRect(ledCols, i, 3, 1)))
 	}

@@ -15,9 +15,6 @@ func (a *App) HandleMouse(ev *tcell.EventMouse) {
 	primary := ev.Buttons()&tcell.ButtonPrimary != 0
 	// A held button is a drag (separator resize, text selection), not a new press.
 	press := primary && !a.mouseDown
-	if !primary && a.mouseDown {
-		a.stations.Release(x, y)
-	}
 	a.mouseDown = primary
 	if a.helpMouse(ev, press) {
 		return
@@ -41,8 +38,6 @@ func (a *App) HandleMouse(ev *tcell.EventMouse) {
 		return
 	}
 	if press {
-		a.stations.Click(x, y)
-		a.gameList.Click(x, y)
 		a.tree.FocusAt(x, y)
 	}
 	a.tree.HandleEvent(ev)

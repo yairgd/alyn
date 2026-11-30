@@ -37,7 +37,7 @@ func (a *App) Init() error {
 	//	+--------+----------+
 	//	|       console     |
 	//	+-------------------+
-	a.tree = termforge.NewWidgetTree(a.matrix)
+	a.tree = termforge.NewTileLayout(a.matrix)
 	a.tree.SetEqualAlways(true)
 	a.tree.Split(termforge.Horizontal, a.console)
 	a.tree.FocusWidget(a.matrix)

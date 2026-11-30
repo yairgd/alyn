@@ -9,6 +9,14 @@ import (
 	"github.com/yairgd/termforge"
 )
 
+func mousePress(s *StationsWidget, x, y int) {
+	s.HandleEvent(tcell.NewEventMouse(x, y, tcell.ButtonPrimary, 0))
+}
+
+func mouseRelease(s *StationsWidget, x, y int) {
+	s.HandleEvent(tcell.NewEventMouse(x, y, tcell.ButtonNone, 0))
+}
+
 type key struct {
 	id   int
 	long bool
@@ -27,9 +35,9 @@ func TestPadPressRelease(t *testing.T) {
 	px := ledCols + 4 // pad origin; each key is 3 cells wide, +1 is its centre
 
 	click := func(x, y int, hold time.Duration) {
-		s.Click(x, y)
+		mousePress(s, x, y)
 		clock = clock.Add(hold)
-		s.Release(x, y)
+		mouseRelease(s, x, y)
 	}
 	click(px+9+1, 2, 100*time.Millisecond)  // →
 	click(px+12+1, 2, 100*time.Millisecond) // L: same key as →
@@ -50,20 +58,20 @@ func TestPadPressRelease(t *testing.T) {
 		}
 	}
 
-	s.Click(px+9+1, 2) // press only: nothing yet
+	mousePress(s, px+9+1, 2) // press only: nothing yet
 	if len(got) != len(want) {
 		t.Fatal("key fired on press")
 	}
-	s.Release(0, 0) // released elsewhere: the pad key still fires (Qt grabs the mouse)
+	mouseRelease(s, 0, 0) // released elsewhere: the pad key still fires (Qt grabs the mouse)
 	if len(got) != len(want)+1 {
 		t.Fatal("key lost when released off the widget")
 	}
 
 	click(ledCols+1, 2, 50*time.Millisecond) // [P] of station 3
-	s.Click(ledCols+1, 4)                    // [P] of station 5, released elsewhere: no click
-	s.Release(0, 0)
-	s.Click(1, 5)     // LED part of station 6 toggles connected on press
-	s.PressStation(7) // keyboard 8: same as a click on [P]
+	mousePress(s, ledCols+1, 4)              // [P] of station 5, released elsewhere: no click
+	mouseRelease(s, 0, 0)
+	mousePress(s, 1, 5) // LED part of station 6 toggles connected on press
+	s.PressStation(7)   // keyboard 8: same as a click on [P]
 	s.Draw(termforge.NewCanvas(termforge.NewGrid(60, 12)).WithRect(termforge.NewRect(0, 0, 60, 12)))
 	if !s.press[7].Selected {
 		t.Fatal("[P] not shown pressed")
@@ -90,7 +98,7 @@ func TestStationsWheelScroll(t *testing.T) {
 	s.HandleEvent(tcell.NewEventMouse(2, 2, tcell.WheelDown, 0))
 	s.HandleEvent(tcell.NewEventMouse(2, 2, tcell.WheelDown, 0))
 	s.Draw(c)
-	s.Click(1, 0) // row 2 (station 3) is now at the top
+	mousePress(s, 1, 0) // row 2 (station 3) is now at the top
 	if len(toggled) != 1 || toggled[0] != 2 {
 		t.Fatalf("toggled %v, want [2]", toggled)
 	}
@@ -109,5 +117,18 @@ func TestMatrixWheelPan(t *testing.T) {
 	}
 	if m.pan.Y != 16-6 {
 		t.Fatalf("pan not clamped: %v", m.pan)
+	}
+}
+
+// A LED toggles once per press; a drag with the button held does not toggle again.
+func TestStationLEDTogglesOncePerPress(t *testing.T) {
+	var toggled []int
+	s := NewStationsWidget(func(i int, _ bool) { toggled = append(toggled, i) }, nil, nil)
+	s.Draw(termforge.NewCanvas(termforge.NewGrid(60, 12)).WithRect(termforge.NewRect(0, 0, 60, 12)))
+	mousePress(s, 1, 2)
+	mousePress(s, 1, 3) // drag onto the next LED
+	mouseRelease(s, 1, 3)
+	if len(toggled) != 1 || toggled[0] != 2 {
+		t.Fatalf("toggled %v, want [2]", toggled)
 	}
 }

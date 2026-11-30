@@ -18,7 +18,7 @@ type App struct {
 	insertKeys  *commands.KeyBindingRegistry
 
 	tab       *termforge.TabWidget
-	tree      *termforge.WidgetTree
+	tree      *termforge.TileLayout
 	cmdWidget *termforge.CmdWidget
 	ctx       platform.AppContext
 
@@ -56,4 +56,4 @@ func (a *App) Close() {
 	}
 }
 
-func (a *App) Layout() *termforge.WidgetTree { return a.tree }
+func (a *App) Layout() *termforge.TileLayout { return a.tree }

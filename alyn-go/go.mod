@@ -4,7 +4,7 @@ go 1.25.5
 
 require (
 	github.com/gdamore/tcell/v2 v2.13.8
-	github.com/yairgd/termforge v0.12.0
+	github.com/yairgd/termforge v0.14.0
 )
 
 require (

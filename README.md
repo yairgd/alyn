@@ -32,12 +32,33 @@ https://github.com/user-attachments/assets/8c19e718-b8e6-4aec-9531-b5ccfbf1cde7
 | `common/` | Code shared by firmware and simulators: LED effects, hardware abstraction layer (`hal/`: Zephyr, Linux, Windows, emulator), Lua engine and effects, UART protocol |
 | `game-pc/` | PC side: UART message handling and the Qt LED matrix simulator |
 | `alyn-go/` | Terminal (TUI) LED simulator written in Go |
-| `docs/` | Doxygen configuration and generated documentation |
+| `docs/` | Doxygen configuration and generated documentation, and the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew) |
 
 ### How it fits together
 - **STM32 + Zephyr** run the game controller. Peripherals (display, keypad, LEDs) are reached through GPIO, UART, SPI and I2C.
 - **Lua 5.4** is embedded in the firmware. Games and effects are Lua scripts that call a small C API for the LED matrix, timers and station LEDs.
 - **A hardware abstraction layer** in `common/hal/` lets the same effects, Lua engine and game code run on the device, on Linux and on Windows. The simulators use this to run games without hardware.
+
+---
+
+## User manual
+
+The full operating guide for the pool lights game is available in two languages (with photos):
+
+- 🇬🇧 [User manual (English)](docs/pool-lights-game-user-manual/user_manual_en.md)
+- 🇮🇱 [מדריך למשתמש (עברית)](docs/pool-lights-game-user-manual/user_manual.md)
+
+It covers the system components, water resistance and safety, switching on and using the remote, setting up and playing
+the five games, and charging / replacing the battery. The short videos below (English subtitles) walk through the same topics.
+
+### System components
+https://github.com/user-attachments/assets/2f12b0cd-7269-4b97-910d-a9f8557c2ef5
+
+### Switching on, the remote and the settings
+https://github.com/user-attachments/assets/5cabe803-8923-4ad6-b1ff-a9fddfff6558
+
+### Charging and battery
+https://github.com/user-attachments/assets/35730df9-e2ce-452f-9dfc-7171e048da46
 
 ---
 
@@ -59,6 +80,31 @@ already reversed) order so that the LED matrix font, which draws left to right, 
 | 3 | קצוות | **Edges / Ends** | The blinking LED walks through the stations in order and wraps around from the last to the first (`game3_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 494](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L494) |
 | 4 | חזרה לבסיס | **Return to base** | Alternates between the first (base) station and a random other station (`game4_led_select`). | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 511](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L511) |
 | 5 | שעון | **Clock** | Random stations, but against the clock: the timer counts down from the chosen number of minutes and the score is the number of successful presses. | [name table, line 139](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L139) · [logic, line 565](https://github.com/yairgd/alyn/blob/main/common/luaEffects/src/luasrc/game_config.lua#L565) |
+
+### Game videos
+
+Each video demonstrates one game on the real system (English subtitles). Full rules and settings are in the
+[user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (Part C).
+
+**1. Continuous**
+
+https://github.com/user-attachments/assets/c9990699-27a3-4dc2-9f74-376261f87e76
+
+**2. Random**
+
+https://github.com/user-attachments/assets/f5c1a1f1-5da0-47d6-80fe-27b68847ce51
+
+**3. Edges**
+
+https://github.com/user-attachments/assets/ba341880-073d-4872-b44b-30fa0d97cf9f
+
+**4. Return to base**
+
+https://github.com/user-attachments/assets/5f63af39-de9a-411e-b8dc-5bafb82b4553
+
+**5. Clock**
+
+https://github.com/user-attachments/assets/e48db5bd-1596-4c6c-a73d-50bbac4cd18d
 
 The configuration screen labels are Hebrew too:
 

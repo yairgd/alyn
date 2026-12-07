@@ -1,13 +1,97 @@
-# Alyn
+# Alyn: an interactive pool game for ALYN Hospital
 
-Alyn is an embedded system for an interactive game that children with special needs play in a pool.
+Alyn is an embedded system for an interactive game that children with special needs play in a pool. It was built for
+[ALYN Hospital](https://www.alyn.org/), a pediatric and adolescent rehabilitation center in Jerusalem, as a
+**Medtronic** project: it was developed by a team from Medtronic, as part of the author's role there.
 
-Illuminated LEDs are placed underwater. The player swims between them and presses each lit LED to turn it off. The game encourages movement, coordination and sensory engagement.
+Illuminated stations are placed in the water. The player swims between them and presses each blinking station to turn it
+off. The game encourages movement, coordination and sensory engagement.
 
-Technically, the project combines:
-- **Embedded hardware**: an STM32 MCU (Nucleo platform) driving a display, keypad and LEDs
-- **Real-time software**: Zephyr RTOS
-- **Scriptable game logic**: Lua, so game modes, timing and interaction patterns can be changed without touching the firmware
+**Contents:** [Contribution to ALYN](#contribution-to-alyn) · [Architecture](#system-architecture) ·
+[Demo](#demo-video) · [User manual](#user-manual) · [Games](#the-five-games) · [Simulator](#alyn-go-terminal-led-simulator) ·
+[Building](#building-the-firmware)
+
+---
+
+## Contribution to ALYN
+
+The result is a complete system for use at the pool, not only a circuit board and firmware:
+
+| Need at the pool | What the system provides |
+|------------------|--------------------------|
+| Therapy that motivates movement | Five games in which the child has to reach and press a blinking station, with a fireworks animation at the end |
+| Different abilities | The staff set the time per station and the number of presses (or the minutes in the clock game) |
+| No failing out of a game | When the time runs out, the station turns from blinking to steady and waits for the press |
+| Working in water | Waterproof remote and station units (the main display unit is **not** waterproof) |
+| Electrical safety around a pool | Battery operation; the system must not be used or put in the water while charging |
+| Easy to bring out and put away | A trolley with a storage case, a spare battery and a charging station |
+| Use by non-engineers | A one-joystick remote, and an illustrated user manual in Hebrew and English with videos |
+
+The delivered set has 4 station units; the electronics and firmware address up to 8.
+
+---
+
+## System architecture
+
+```mermaid
+flowchart LR
+    remote["Remote<br/>(5-way joystick)"] -->|GPIO| mcu
+    subgraph box["Control unit (poolside)"]
+        mcu["STM32F429<br/>Zephyr RTOS + Lua 5.4"]
+        panel["64x32 RGB<br/>LED matrix"]
+        driver["Underwater<br/>driver board"]
+    end
+    mcu -->|SPI + row select| panel
+    mcu -->|"8 enables, shared R/G/B"| driver
+    driver --> stations["Station units in the pool<br/>(RGB light + switch)"]
+    stations -->|shared switch line| mcu
+    pc["PC"] <-->|"UART 115200: shell, protocol"| mcu
+```
+
+### Software layers
+
+```mermaid
+flowchart TB
+    games["Games and effects (Lua scripts)"]
+    api["game library: C API for matrix, stations, keys, timers"]
+    core["Shared C core: effects, canvas, system model, Lua 5.4.6"]
+    zephyr["Zephyr firmware<br/>game-controller/"]
+    sims["PC simulators<br/>game-pc/ (Qt), alyn-go/ (TUI)"]
+    games --> api --> core
+    core --> zephyr
+    core --> sims
+```
+
+### Firmware execution model
+
+| Context | Responsibility |
+|---------|----------------|
+| Display timer (rescheduled every 1 ms) | Refreshes one matrix row (1/16 scan) and moves the station scan to the next connected station |
+| Display thread | Merges the drawing channels into the output frame every 30 ms |
+| Buttons thread | Polls the joystick, debounces, and separates short from long presses |
+| Game thread | Runs the current game in its own Lua state; it is aborted and re-created to switch games |
+| Zephyr shell | Lists, starts and stops games, drives station LEDs, and passes the UART to the binary protocol |
+
+### Design decisions
+
+- **Game logic is separate from firmware.** Games are Lua scripts on a small C API. The built-in scripts are embedded in
+  the image at build time, and a script can also be sent to RAM over UART.
+- **One code base for device and desktop.** The effects, system model and Lua engine in `common/` are linked into both
+  the firmware and the PC simulators, so games can be developed without the hardware or a pool.
+- **Contained script memory.** On the device, Lua allocates from its own 64 KB heap, which is reset whenever a game starts.
+- **Few wires to the water.** The stations share the three color lines and one switch line; each has its own enable and
+  is time-multiplexed.
+- **Layered drawing.** Effects draw into separate channels with their own opacity, which are merged into one frame.
+
+### Repository layout
+
+| Directory | Contents |
+|-----------|----------|
+| `game-controller/` | Zephyr firmware for the STM32 (game control, buttons, display, station scan, UART, shell) |
+| `common/` | Code shared by firmware and simulators: LED effects, system model, Lua engine and scripts, UART protocol, and `hal/` (UART and timing for Zephyr, Linux, Windows and an emulator) |
+| `game-pc/` | PC side: UART message handling and the Qt LED matrix simulator |
+| `alyn-go/` | Terminal (TUI) LED simulator written in Go |
+| `docs/` | Doxygen configuration, the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew) and the raw [design files](docs/docs.zip) |
 
 ---
 
@@ -21,23 +105,6 @@ The demo shows the user interface and the gameplay flow. It starts with the **co
 
 https://github.com/user-attachments/assets/8c19e718-b8e6-4aec-9531-b5ccfbf1cde7
 
-
----
-
-## Repository layout
-
-| Directory | Contents |
-|-----------|----------|
-| `game-controller/` | Zephyr firmware for the STM32 (game state, buttons, display, UART protocol, shell) |
-| `common/` | Code shared by firmware and simulators: LED effects, hardware abstraction layer (`hal/`: Zephyr, Linux, Windows, emulator), Lua engine and effects, UART protocol |
-| `game-pc/` | PC side: UART message handling and the Qt LED matrix simulator |
-| `alyn-go/` | Terminal (TUI) LED simulator written in Go |
-| `docs/` | Doxygen configuration and generated documentation, and the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew), and the raw [design files](docs/docs.zip) |
-
-### How it fits together
-- **STM32 + Zephyr** run the game controller. Peripherals (display, keypad, LEDs) are reached through GPIO, UART, SPI and I2C.
-- **Lua 5.4** is embedded in the firmware. Games and effects are Lua scripts that call a small C API for the LED matrix, timers and station LEDs.
-- **A hardware abstraction layer** in `common/hal/` lets the same effects, Lua engine and game code run on the device, on Linux and on Windows. The simulators use this to run games without hardware.
 
 ---
 

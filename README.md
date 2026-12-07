@@ -144,6 +144,8 @@ from `common/` (effects, HAL, Lua 5.4.6 engine) through cgo, so games behave as 
 and the 8 station LEDs, a game list and the Lua console (REPL). Click a game to start it, click a station LED to press
 its button, or use `:load file.lua` / `:restart`. Press `?` for help, `Ctrl-C` to interrupt a running Lua chunk and `Ctrl-D` to quit.
 
+![alyn-go TUI: LED matrix (top left), station buttons and game list (right), Lua console (bottom)](docs/images/alyn-go.png)
+
 Requirements: Go, CMake, a C/C++ compiler, Python 3, and [go-task](https://taskfile.dev).
 
 ```bash

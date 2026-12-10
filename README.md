@@ -33,34 +33,11 @@ The delivered set has 4 station units; the electronics and firmware address up t
 
 ## System architecture
 
-```mermaid
-flowchart LR
-    remote["Remote<br/>(5-way joystick)"] -->|GPIO| mcu
-    subgraph box["Control unit (poolside)"]
-        mcu["STM32F429<br/>Zephyr RTOS + Lua 5.4"]
-        panel["64x32 RGB<br/>LED matrix"]
-        driver["Underwater<br/>driver board"]
-    end
-    mcu -->|SPI + row select| panel
-    mcu -->|"8 enables, shared R/G/B"| driver
-    driver --> stations["Station units in the pool<br/>(RGB light + switch)"]
-    stations -->|shared switch line| mcu
-    pc["PC"] <-->|"UART 115200: shell, protocol"| mcu
-```
+<img src="docs/images/architecture-hardware.svg" width="970" height="360" alt="Hardware: remote and PC connect to the STM32F429 control unit, which drives the LED matrix and, through the underwater driver board, the station units; the stations return a shared switch line">
 
 ### Software layers
 
-```mermaid
-flowchart TB
-    games["Games and effects (Lua scripts)"]
-    api["game library: C API for matrix, stations, keys, timers"]
-    core["Shared C core: effects, canvas, system model, Lua 5.4.6"]
-    zephyr["Zephyr firmware<br/>game-controller/"]
-    sims["PC simulators<br/>game-pc/ (Qt), alyn-go/ (TUI)"]
-    games --> api --> core
-    core --> zephyr
-    core --> sims
-```
+<img src="docs/images/architecture-software.svg" width="640" height="300" alt="Software layers: Lua games and effects, on the game library C API, on the shared C core, which is used by both the Zephyr firmware and the PC simulators">
 
 ### Firmware execution model
 
@@ -103,7 +80,12 @@ The demo shows the user interface and the gameplay flow. It starts with the **co
 - **Number of required LED presses**
 
 
+<details>
+<summary>▶ Watch: Demo Video</summary>
+
 https://github.com/user-attachments/assets/8c19e718-b8e6-4aec-9531-b5ccfbf1cde7
+
+</details>
 
 
 ---
@@ -119,13 +101,28 @@ It covers the system components, water resistance and safety, switching on and u
 the five games, and charging / replacing the battery. The short videos below (English subtitles) walk through the same topics.
 
 ### System components
+<details>
+<summary>▶ Watch: System components</summary>
+
 https://github.com/user-attachments/assets/2f12b0cd-7269-4b97-910d-a9f8557c2ef5
 
+</details>
+
 ### Switching on, the remote and the settings
+<details>
+<summary>▶ Watch: Switching on, the remote and the settings</summary>
+
 https://github.com/user-attachments/assets/5cabe803-8923-4ad6-b1ff-a9fddfff6558
 
+</details>
+
 ### Charging and battery
+<details>
+<summary>▶ Watch: Charging and battery</summary>
+
 https://github.com/user-attachments/assets/35730df9-e2ce-452f-9dfc-7171e048da46
+
+</details>
 
 ---
 
@@ -155,23 +152,48 @@ Each video demonstrates one game on the real system (English subtitles). Full ru
 
 **1. Continuous**
 
+<details>
+<summary>▶ Watch: 1. Continuous</summary>
+
 https://github.com/user-attachments/assets/c9990699-27a3-4dc2-9f74-376261f87e76
+
+</details>
 
 **2. Random**
 
+<details>
+<summary>▶ Watch: 2. Random</summary>
+
 https://github.com/user-attachments/assets/f5c1a1f1-5da0-47d6-80fe-27b68847ce51
+
+</details>
 
 **3. Edges**
 
+<details>
+<summary>▶ Watch: 3. Edges</summary>
+
 https://github.com/user-attachments/assets/ba341880-073d-4872-b44b-30fa0d97cf9f
+
+</details>
 
 **4. Return to base**
 
+<details>
+<summary>▶ Watch: 4. Return to base</summary>
+
 https://github.com/user-attachments/assets/5f63af39-de9a-411e-b8dc-5bafb82b4553
+
+</details>
 
 **5. Clock**
 
+<details>
+<summary>▶ Watch: 5. Clock</summary>
+
 https://github.com/user-attachments/assets/e48db5bd-1596-4c6c-a73d-50bbac4cd18d
+
+</details>
 
 The configuration screen labels are Hebrew too:
 
@@ -211,7 +233,7 @@ from `common/` (effects, HAL, Lua 5.4.6 engine) through cgo, so games behave as 
 and the 8 station LEDs, a game list and the Lua console (REPL). Click a game to start it, click a station LED to press
 its button, or use `:load file.lua` / `:restart`. Press `?` for help, `Ctrl-C` to interrupt a running Lua chunk and `Ctrl-D` to quit.
 
-![alyn-go TUI: LED matrix (top left), station buttons and game list (right), Lua console (bottom)](docs/images/alyn-go.png)
+<img src="docs/images/alyn-go.png" width="1901" height="972" alt="alyn-go TUI: LED matrix (top left), station buttons and game list (right), Lua console (bottom)">
 
 Requirements: Go, CMake, a C/C++ compiler, Python 3, and [go-task](https://taskfile.dev).
 

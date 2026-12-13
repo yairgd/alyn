@@ -68,7 +68,7 @@ The delivered set has 4 station units; the electronics and firmware address up t
 | `common/` | Code shared by firmware and simulators: LED effects, system model, Lua engine and scripts, UART protocol, and `hal/` (UART and timing for Zephyr, Linux, Windows and an emulator) |
 | `game-pc/` | PC side: UART message handling and the Qt LED matrix simulator |
 | `alyn-go/` | Terminal (TUI) LED simulator written in Go |
-| `docs/` | Doxygen configuration, the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew) and the raw [design files](docs/docs.zip) |
+| `docs/` | Doxygen configuration, the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew) and the raw [design files](https://github.com/user-attachments/files/36279347/docs.zip) |
 
 ---
 
@@ -248,12 +248,12 @@ task check     # build + vet + tests + gofmt
 
 ## Design files
 
-[`docs/docs.zip`](docs/docs.zip) (about 28 MB unpacked) holds the raw working documents and drawings made during the project:
+[`docs.zip`](https://github.com/user-attachments/files/36279347/docs.zip) (about 14 MB unpacked, hosted as a GitHub attachment rather than in the repository) holds the raw working documents and drawings made during the project:
 
 - Electrical and mechanical drawings of the underwater driver
 - Schematics, station and upper-box mechanical drawings
 - CPU and microprocessor interface documents
-- Other project documents, an image and a demo video
+- Other project documents and an image
 
 ---
 

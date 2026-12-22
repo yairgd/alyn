@@ -68,7 +68,7 @@ The delivered set has 4 station units; the electronics and firmware address up t
 | `common/` | Code shared by firmware and simulators: LED effects, system model, Lua engine and scripts, UART protocol, and `hal/` (UART and timing for Zephyr, Linux, Windows and an emulator) |
 | `game-pc/` | PC side: UART message handling and the Qt LED matrix simulator |
 | `alyn-go/` | Terminal (TUI) LED simulator written in Go |
-| `docs/` | Doxygen configuration, the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew) and the raw [design files](https://github.com/user-attachments/files/36279347/docs.zip) |
+| `docs/` | Doxygen configuration, the [user manual](docs/pool-lights-game-user-manual/user_manual_en.md) (English and Hebrew), the raw [design files](https://github.com/yairgd/alyn/releases/download/v1.0.0/docs.zip) and the [mechanical files](https://github.com/yairgd/alyn/releases/download/v1.0.0/mechanics.zip) |
 
 ---
 
@@ -83,7 +83,7 @@ The demo shows the user interface and the gameplay flow. It starts with the **co
 <details>
 <summary>▶ Watch: Demo Video</summary>
 
-https://github.com/user-attachments/assets/8c19e718-b8e6-4aec-9531-b5ccfbf1cde7
+https://github.com/yairgd/alyn/releases/download/v1.0.0/output_linkedin_en_blur.mp4
 
 </details>
 
@@ -104,7 +104,7 @@ the five games, and charging / replacing the battery. The short videos below (En
 <details>
 <summary>▶ Watch: System components</summary>
 
-https://github.com/user-attachments/assets/2f12b0cd-7269-4b97-910d-a9f8557c2ef5
+https://github.com/yairgd/alyn/releases/download/v1.0.0/components.mp4
 
 </details>
 
@@ -112,7 +112,7 @@ https://github.com/user-attachments/assets/2f12b0cd-7269-4b97-910d-a9f8557c2ef5
 <details>
 <summary>▶ Watch: Switching on, the remote and the settings</summary>
 
-https://github.com/user-attachments/assets/5cabe803-8923-4ad6-b1ff-a9fddfff6558
+https://github.com/yairgd/alyn/releases/download/v1.0.0/system_startup.mp4
 
 </details>
 
@@ -120,7 +120,7 @@ https://github.com/user-attachments/assets/5cabe803-8923-4ad6-b1ff-a9fddfff6558
 <details>
 <summary>▶ Watch: Charging and battery</summary>
 
-https://github.com/user-attachments/assets/35730df9-e2ce-452f-9dfc-7171e048da46
+https://github.com/yairgd/alyn/releases/download/v1.0.0/loading.mp4
 
 </details>
 
@@ -155,7 +155,7 @@ Each video demonstrates one game on the real system (English subtitles). Full ru
 <details>
 <summary>▶ Watch: 1. Continuous</summary>
 
-https://github.com/user-attachments/assets/c9990699-27a3-4dc2-9f74-376261f87e76
+https://github.com/yairgd/alyn/releases/download/v1.0.0/continuous_game.mp4
 
 </details>
 
@@ -164,7 +164,7 @@ https://github.com/user-attachments/assets/c9990699-27a3-4dc2-9f74-376261f87e76
 <details>
 <summary>▶ Watch: 2. Random</summary>
 
-https://github.com/user-attachments/assets/f5c1a1f1-5da0-47d6-80fe-27b68847ce51
+https://github.com/yairgd/alyn/releases/download/v1.0.0/random.mp4
 
 </details>
 
@@ -173,7 +173,7 @@ https://github.com/user-attachments/assets/f5c1a1f1-5da0-47d6-80fe-27b68847ce51
 <details>
 <summary>▶ Watch: 3. Edges</summary>
 
-https://github.com/user-attachments/assets/ba341880-073d-4872-b44b-30fa0d97cf9f
+https://github.com/yairgd/alyn/releases/download/v1.0.0/edges.mp4
 
 </details>
 
@@ -182,7 +182,7 @@ https://github.com/user-attachments/assets/ba341880-073d-4872-b44b-30fa0d97cf9f
 <details>
 <summary>▶ Watch: 4. Return to base</summary>
 
-https://github.com/user-attachments/assets/5f63af39-de9a-411e-b8dc-5bafb82b4553
+https://github.com/yairgd/alyn/releases/download/v1.0.0/return_to_base.mp4
 
 </details>
 
@@ -191,7 +191,7 @@ https://github.com/user-attachments/assets/5f63af39-de9a-411e-b8dc-5bafb82b4553
 <details>
 <summary>▶ Watch: 5. Clock</summary>
 
-https://github.com/user-attachments/assets/e48db5bd-1596-4c6c-a73d-50bbac4cd18d
+https://github.com/yairgd/alyn/releases/download/v1.0.0/clock.mp4
 
 </details>
 
@@ -248,12 +248,16 @@ task check     # build + vet + tests + gofmt
 
 ## Design files
 
-[`docs.zip`](https://github.com/user-attachments/files/36279347/docs.zip) (about 14 MB unpacked, hosted as a GitHub attachment rather than in the repository) holds the raw working documents and drawings made during the project:
+[`docs.zip`](https://github.com/yairgd/alyn/releases/download/v1.0.0/docs.zip) (about 14 MB unpacked, hosted as a release asset rather than in the repository) holds the raw working documents and drawings made during the project:
 
 - Electrical and mechanical drawings of the underwater driver
 - Schematics, station and upper-box mechanical drawings
 - CPU and microprocessor interface documents
 - Other project documents and an image
+
+[`mechanics.zip`](https://github.com/yairgd/alyn/releases/download/v1.0.0/mechanics.zip) holds the mechanical files (CAD / drawings) of the system, also hosted as a release asset.
+
+All demo and tutorial videos are hosted as assets of the [v1.0.0 release](https://github.com/yairgd/alyn/releases/tag/v1.0.0).
 
 ---
 
